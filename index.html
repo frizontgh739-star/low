@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎄 С Новым Годом, семья!</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Comic Sans MS', system-ui, sans-serif;
+      background: radial-gradient(ellipse at top, #1a1a40 0%, #0b0b1a 70%);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #scene {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .hero, .cards, .footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Шапка */
+    .hero {
+      text-align: center;
+      padding: 4rem 1rem 2rem;
+    }
+
+    .title {
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      background: linear-gradient(90deg, #ff4d6d, #ffb703, #4cc9f0, #b5179e);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shine 4s linear infinite;
+      text-shadow: 0 0 40px rgba(255, 200, 100, 0.3);
+    }
+
+    @keyframes shine {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 3vw, 1.5rem);
+      color: #b8b8d0;
+      margin-top: 1rem;
+    }
+
+    /* Таймер */
+    .countdown {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .countdown-item {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 1rem 1.5rem;
+      min-width: 90px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .countdown-item span {
+      display: block;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffd166;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-item small {
+      color: #9a9ab8;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Карточки */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      max-width: 1200px;
+      margin: 3rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.4s ease,
+                  border-color 0.4s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, var(--glow, #ff4d6d), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .card:hover {
+      transform: translateY(-10px) rotate(-1deg) scale(1.03);
+      border-color: var(--glow, #ff4d6d);
+      box-shadow: 0 20px 60px var(--glow, rgba(255, 77, 109, 0.4));
+    }
+
+    .card:hover::before {
+      opacity: 0.25;
+    }
+
+    .card-emoji {
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+      position: relative;
+      z-index: 1;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .card h2 {
+      font-size: 1.4rem;
+      margin-bottom: 0.75rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card p {
+      color: #c8c8e0;
+      line-height: 1.6;
+      font-size: 0.95rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Футер */
+    .footer {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #7a7a9a;
+      font-size: 0.95rem;
+    }
+
+    /* Адаптив */
+    @media (max-width: 600px) {
+      .hero { padding-top: 2rem; }
+      .countdown-item { min-width: 70px; padding: 0.75rem 1rem; }
+      .countdown-item span { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D-фон -->
+  <canvas id="scene"></canvas>
+
+  <!-- Шапка -->
+  <header class="hero">
+    <h1 class="title">С Новым Годом!</h1>
+    <p class="subtitle">Наша семья — наша главная ёлка 🎁</p>
+    <div class="countdown" id="countdown">
+      <div class="countdown-item"><span id="days">00</span><small>дней</small></div>
+      <div class="countdown-item"><span id="hours">00</span><small>часов</small></div>
+      <div class="countdown-item"><span id="minutes">00</span><small>минут</small></div>
+      <div class="countdown-item"><span id="seconds">00</span><small>секунд</small></div>
+    </div>
+  </header>
+
+  <!-- Карточки с поздравлениями -->
+  <main class="cards">
+    <section class="card" data-color="#ff4d6d">
+      <div class="card-emoji">👨</div>
+      <h2>Папе</h2>
+      <p>Дорогой папа! Пусть новый год принесёт тебе крепкого здоровья, удачи в делах и много поводов для гордости за нас. Ты — наша опора и пример. С Новым Годом!</p>
+    </section>
+
+    <section class="card" data-color="#ffb703">
+      <div class="card-emoji">👩</div>
+      <h2>Маме</h2>
+      <p>Любимая мама! Спасибо за тепло, заботу и бесконечное терпение. Пусть каждый день нового года дарит тебе улыбки, а мы будем рядом, чтобы обнимать. С Новым Годом!</p>
+    </section>
+
+    <section class="card" data-color="#4cc9f0">
+      <div class="card-emoji">👦</div>
+      <h2>Сыну</h2>
+      <p>Сынок! Пусть этот год будет полон открытий, побед и исполнения желаний. Учись, мечтай, дерзай — а мы всегда поддержим. С Новым Годом, наш чемпион!</p>
+    </section>
+
+    <section class="card" data-color="#b5179e">
+      <div class="card-emoji">👧</div>
+      <h2>Дочке</h2>
+      <p>Принцесса! Пусть новый год принесёт тебе волшебство, новых друзей и море радости. Ты — наше солнышко. С Новым Годом!</p>
+    </section>
+
+    <section class="card" data-color="#06d6a0">
+      <div class="card-emoji">👵</div>
+      <h2>Бабуле</h2>
+      <p>Бабуля! Твои пироги и сказки — лучшее воспоминание детства. Пусть здоровье будет крепким, а дом — полон внуков и смеха. С Новым Годом!</p>
+    </section>
+
+    <section class="card" data-color="#7209b7">
+      <div class="card-emoji">👴</div>
+      <h2>Дедуле</h2>
+      <p>Дедушка! Спасибо за мудрость и доброту. Пусть новый год подарит тебе бодрость, хорошее настроение и радость от наших встреч. С Новым Годом!</p>
+    </section>
+
+    <section class="card" data-color="#f72585">
+      <div class="card-emoji">🐾</div>
+      <h2>Нашему питомцу</h2>
+      <p>Мурзик! Пусть миска всегда будет полной, а место на диване — тёплым. Спасибо, что делаешь наш дом уютнее. Гав-мяу с Новым Годом!</p>
+    </section>
+
+    <section class="card" data-color="#ffd166">
+      <div class="card-emoji">❤️</div>
+      <h2>Всем вместе</h2>
+      <p>Дорогие мои! Пусть этот год будет мирным, тёплым и счастливым. Цените каждую минуту вместе. С Новым Годом, моя любимая семья!</p>
+    </section>
+  </main>
+
+  <!-- Футер -->
+  <footer class="footer">
+    <p>❄️ Сделано с любовью для нашей семьи ❄️</p>
+  </footer>
+
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // ============ Three.js сцена ============
+    let scene, camera, renderer;
+    let snowflakes, tree, santa, gifts = [], stars;
+    const clock = new THREE.Clock();
+
+    function initScene() {
+      const canvas = document.getElementById('scene');
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x0b0b1a, 0.02);
+
+      camera = new THREE.PerspectiveCamera(
+        60,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        1000
+      );
+      camera.position.set(0, 3, 14);
+      camera.lookAt(0, 2, 0);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // Освещение
+      scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+      dirLight.position.set(5, 10, 7);
+      scene.add(dirLight);
+
+      const pointLight = new THREE.PointLight(0xffd166, 1.5, 30);
+      pointLight.position.set(0, 5, 0);
+      scene.add(pointLight);
+
+      // Тёплый свет для Деда Мороза
+      const santaLight = new THREE.PointLight(0xff6b6b, 0.8, 15);
+      santaLight.position.set(-5, 4, -6);
+      scene.add(santaLight);
+
+      createSnow();
+      createStars();
+      createSanta();   // ← Дед Мороз на заднем плане
+      createTree();
+      createGifts();
+
+      window.addEventListener('resize', onResize);
+      animate();
+    }
+
+    // ---------- Снег ----------
+    function createSnow() {
+      const count = 800;
+      const geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(count * 3);
+
+      for (let i = 0; i < count * 3; i++) {
+        positions[i] = (Math.random() - 0.5) * 60;
+      }
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      const material = new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.12,
+        transparent: true,
+        opacity: 0.8,
+        sizeAttenuation: true
+      });
+
+      snowflakes = new THREE.Points(geometry, material);
+      scene.add(snowflakes);
+    }
+
+    // ---------- Звёзды фона ----------
+    function createStars() {
+      const count = 400;
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+
+      for (let i = 0; i < count; i++) {
+        pos[i * 3]     = (Math.random() - 0.5) * 120;
+        pos[i * 3 + 1] = Math.random() * 50 + 5;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 120 - 20;
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+
+      const mat = new THREE.PointsMaterial({
+        color: 0xfff5b0,
+        size: 0.25,
+        transparent: true,
+        opacity: 0.9,
+        sizeAttenuation: true
+      });
+
+      stars = new THREE.Points(geo, mat);
+      scene.add(stars);
+    }
+
+    // ---------- 🎅 Дед Мороз ----------
+    function createSanta() {
+      santa = new THREE.Group();
+
+      // Материалы
+      const redMat = new THREE.MeshStandardMaterial({
+        color: 0xd62828, emissive: 0x5a0f0f, emissiveIntensity: 0.3, roughness: 0.6
+      });
+      const whiteMat = new THREE.MeshStandardMaterial({
+        color: 0xf8f9fa, emissive: 0x999999, emissiveIntensity: 0.15, roughness: 0.9
+      });
+      const skinMat = new THREE.MeshStandardMaterial({
+        color: 0xffd7b5, roughness: 0.7
+      });
+      const blackMat = new THREE.MeshStandardMaterial({
+        color: 0x1a1a1a, roughness: 0.5
+      });
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xffd166, metalness: 0.9, roughness: 0.2,
+        emissive: 0xaa8800, emissiveIntensity: 0.3
+      });
+      const bagMat = new THREE.MeshStandardMaterial({
+        color: 0x8b5a2b, roughness: 0.9
+      });
+
+      // --- Туловище (шуба) ---
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.1, 2.0, 12), redMat);
+      body.position.y = 1.4;
+      santa.add(body);
+
+      // --- Голова ---
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 16), skinMat);
+      head.position.y = 2.9;
+      santa.add(head);
+
+      // --- Борода ---
+      const beardGroup = new THREE.Group();
+      const beardParts = [
+        { geo: new THREE.SphereGeometry(0.55, 16, 16), pos: [0, 2.75, 0.15], scale: [1, 1.1, 0.8] },
+        { geo: new THREE.SphereGeometry(0.45, 16, 16), pos: [0, 2.45, 0.25], scale: [1, 1.1, 0.8] },
+        { geo: new THREE.SphereGeometry(0.35, 16, 16), pos: [0, 2.15, 0.32], scale: [1, 1.1, 0.8] },
+        { geo: new THREE.ConeGeometry(0.28, 0.9, 12), pos: [0, 1.75, 0.35] }
+      ];
+      beardParts.forEach(p => {
+        const m = new THREE.Mesh(p.geo, whiteMat);
+        m.position.set(...p.pos);
+        if (p.scale) m.scale.set(...p.scale);
+        beardGroup.add(m);
+      });
+      const mustacheL = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), whiteMat);
+      mustacheL.position.set(-0.22, 2.78, 0.5);
+      mustacheL.scale.set(1.2, 0.6, 0.7);
+      beardGroup.add(mustacheL);
+      const mustacheR = mustacheL.clone();
+      mustacheR.position.x = 0.22;
+      beardGroup.add(mustacheR);
+      santa.add(beardGroup);
+
+      // --- Глаза ---
+      const eyeGeo = new THREE.SphereGeometry(0.07, 8, 8);
+      const eyeL = new THREE.Mesh(eyeGeo, blackMat);
+      eyeL.position.set(-0.2, 3.05, 0.55);
+      santa.add(eyeL);
+      const eyeR = eyeL.clone();
+      eyeR.position.x = 0.2;
+      santa.add(eyeR);
+
+      // --- Нос ---
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10),
+        new THREE.MeshStandardMaterial({ color: 0xff8a80, roughness: 0.5 }));
+      nose.position.set(0, 2.95, 0.62);
+      santa.add(nose);
+
+      // --- Шапка ---
+      const hatBase = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.35, 16), redMat);
+      hatBase.position.y = 3.45;
+      santa.add(hatBase);
+
+      const hatCone = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.2, 16), redMat);
+      hatCone.position.y = 4.15;
+      santa.add(hatCone);
+
+      const pompon = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), whiteMat);
+      pompon.position.y = 4.8;
+      santa.add(pompon);
+
+      const hatTrim = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.12, 10, 20), whiteMat);
+      hatTrim.position.y = 3.32;
+      hatTrim.rotation.x = Math.PI / 2;
+      santa.add(hatTrim);
+
+      // --- Левая рука (машет) ---
+      const armL = new THREE.Group();
+      const armLUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 1.0, 10), redMat);
+      armLUpper.position.y = -0.5;
+      armL.add(armLUpper);
+      const mittenL = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 12), whiteMat);
+      mittenL.position.y = -1.05;
+      armL.add(mittenL);
+      armL.position.set(-1.1, 2.3, 0);
+      armL.rotation.z = -0.5;
+      armL.rotation.x = -0.3;
+      santa.add(armL);
+      santa.userData.armL = armL;
+
+      // --- Правая рука ---
+      const armR = new THREE.Group();
+      const armRUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 1.0, 10), redMat);
+      armRUpper.position.y = -0.5;
+      armR.add(armRUpper);
+      const mittenR = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 12), whiteMat);
+      mittenR.position.y = -1.05;
+      armR.add(mittenR);
+      armR.position.set(1.1, 2.3, 0);
+      armR.rotation.z = 0.4;
+      santa.add(armR);
+
+      // --- Посох ---
+      const staffGroup = new THREE.Group();
+      const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.4, 8), goldMat);
+      staff.position.y = 1.7;
+      staffGroup.add(staff);
+      const staffTop = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0), goldMat);
+      staffTop.position.y = 3.5;
+      staffGroup.add(staffTop);
+      staffGroup.position.set(1.5, 0.2, 0.2);
+      staffGroup.rotation.z = 0.1;
+      santa.add(staffGroup);
+
+      // --- Пояс ---
+      const belt = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.1, 8, 24), blackMat);
+      belt.position.y = 1.3;
+      belt.rotation.x = Math.PI / 2;
+      santa.add(belt);
+
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 0.1), goldMat);
+      buckle.position.set(0, 1.3, 0.95);
+      santa.add(buckle);
+
+      // --- Сапоги ---
+      const bootGeo = new THREE.CylinderGeometry(0.3, 0.35, 0.7, 10);
+      const bootL = new THREE.Mesh(bootGeo, blackMat);
+      bootL.position.set(-0.45, 0.35, 0.1);
+      santa.add(bootL);
+      const bootR = bootL.clone();
+      bootR.position.x = 0.45;
+      santa.add(bootR);
+
+      // --- Мешок с подарками ---
+      const bag = new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 16), bagMat);
+      bag.position.set(-1.4, 1.4, -0.9);
+      bag.scale.set(1, 1.1, 1);
+      santa.add(bag);
+
+      const bagNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.25, 0.4, 10), bagMat);
+      bagNeck.position.set(-1.4, 2.35, -0.9);
+      santa.add(bagNeck);
+
+      const giftColors = [0xff4d6d, 0x4cc9f0, 0xffd166, 0x06d6a0];
+      for (let i = 0; i < 3; i++) {
+        const g = new THREE.Mesh(
+          new THREE.BoxGeometry(0.35, 0.35, 0.35),
+          new THREE.MeshStandardMaterial({ color: giftColors[i], roughness: 0.5 })
+        );
+        g.position.set(-1.4 + (i - 1) * 0.3, 2.55, -0.9 + (i % 2) * 0.2);
+        g.rotation.y = i * 0.7;
+        santa.add(g);
+      }
+
+      // Позиция на заднем плане
+      santa.position.set(-5.5, 1.5, -7);
+      santa.rotation.y = 0.6;
+      santa.scale.setScalar(1.05);
+
+      scene.add(santa);
+    }
+
+    // ---------- 3D-ёлка ----------
+    function createTree() {
+      tree = new THREE.Group();
+
+      const trunkGeo = new THREE.CylinderGeometry(0.25, 0.35, 1.2, 8);
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a3a1a });
+      const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+      trunk.position.y = 0.6;
+      tree.add(trunk);
+
+      const layers = [
+        { y: 1.6, r: 1.6, h: 1.4 },
+        { y: 2.6, r: 1.2, h: 1.2 },
+        { y: 3.5, r: 0.8, h: 1.0 },
+        { y: 4.3, r: 0.45, h: 0.8 }
+      ];
+
+      layers.forEach((l) => {
+        const geo = new THREE.ConeGeometry(l.r, l.h, 12);
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x2d6a4f,
+          emissive: 0x0a3d2a,
+          emissiveIntensity: 0.4,
+          roughness: 0.7
+        });
+        const cone = new THREE.Mesh(geo, mat);
+        cone.position.y = l.y;
+        tree.add(cone);
+      });
+
+      const starGeo = new THREE.OctahedronGeometry(0.35, 0);
+      const starMat = new THREE.MeshStandardMaterial({
+        color: 0xffd166,
+        emissive: 0xffaa00,
+        emissiveIntensity: 1.2,
+        metalness: 0.8,
+        roughness: 0.2
+      });
+      const star = new THREE.Mesh(starGeo, starMat);
+      star.position.y = 5.1;
+      star.userData.isStar = true;
+      tree.add(star);
+
+      const ballColors = [0xff4d6d, 0x4cc9f0, 0xb5179e, 0xffd166, 0x06d6a0];
+      const ballPositions = [
+        [0.9, 1.8, 0.6], [-1.0, 1.9, -0.4], [0.5, 2.7, 0.8],
+        [-0.7, 2.8, -0.7], [0.4, 3.5, 0.5], [-0.5, 3.6, -0.3],
+        [0.2, 4.3, 0.3]
+      ];
+      ballPositions.forEach((pos, i) => {
+        const ball = new THREE.Mesh(
+          new THREE.SphereGeometry(0.14, 12, 12),
+          new THREE.MeshStandardMaterial({
+            color: ballColors[i % ballColors.length],
+            emissive: ballColors[i % ballColors.length],
+            emissiveIntensity: 0.5,
+            metalness: 0.6,
+            roughness: 0.2
+          })
+        );
+        ball.position.set(...pos);
+        ball.userData.ball = true;
+        tree.add(ball);
+      });
+
+      scene.add(tree);
+    }
+
+    // ---------- Подарки ----------
+    function createGifts() {
+      const giftData = [
+        { pos: [-3, 0.4, 1], color: 0xff4d6d, size: 0.8 },
+        { pos: [3, 0.4, 1], color: 0x4cc9f0, size: 0.9 },
+        { pos: [-2, 0.35, -1.5], color: 0xffd166, size: 0.7 },
+        { pos: [2.2, 0.35, -1.2], color: 0xb5179e, size: 0.7 },
+        { pos: [0, 0.3, -2.5], color: 0x06d6a0, size: 0.6 }
+      ];
+
+      giftData.forEach((g) => {
+        const group = new THREE.Group();
+
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(g.size, g.size, g.size),
+          new THREE.MeshStandardMaterial({
+            color: g.color,
+            emissive: g.color,
+            emissiveIntensity: 0.25,
+            roughness: 0.4,
+            metalness: 0.3
+          })
+        );
+        box.position.y = g.size / 2;
+        group.add(box);
+
+        const ribbonMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          emissive: 0xffffff,
+          emissiveIntensity: 0.3
+        });
+        const ribbon1 = new THREE.Mesh(
+          new THREE.BoxGeometry(g.size * 1.02, g.size * 1.02, g.size * 0.15),
+          ribbonMat
+        );
+        ribbon1.position.y = g.size / 2;
+        group.add(ribbon1);
+
+        const ribbon2 = new THREE.Mesh(
+          new THREE.BoxGeometry(g.size * 0.15, g.size * 1.02, g.size * 1.02),
+          ribbonMat
+        );
+        ribbon2.position.y = g.size / 2;
+        group.add(ribbon2);
+
+        const bow = new THREE.Mesh(
+          new THREE.TorusKnotGeometry(0.12, 0.04, 32, 8),
+          ribbonMat
+        );
+        bow.position.y = g.size + 0.08;
+        group.add(bow);
+
+        group.position.set(...g.pos);
+        group.userData.floatOffset = Math.random() * Math.PI * 2;
+        group.userData.rotSpeed = 0.4 + Math.random() * 0.5;
+        scene.add(group);
+        gifts.push(group);
+      });
+    }
+
+    // ---------- Анимация ----------
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Снег
+      if (snowflakes) {
+        const pos = snowflakes.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          let y = pos.getY(i) - 0.02;
+          let x = pos.getX(i) + Math.sin(t + i) * 0.002;
+          if (y < -10) y = 30;
+          pos.setY(i, y);
+          pos.setX(i, x);
+        }
+        pos.needsUpdate = true;
+      }
+
+      // Ёлка
+      if (tree) {
+        tree.rotation.y = t * 0.15;
+        tree.position.y = Math.sin(t * 0.8) * 0.1;
+
+        tree.traverse((obj) => {
+          if (obj.userData.isStar) {
+            obj.rotation.y = t * 1.5;
+            obj.rotation.x = t * 0.7;
+          }
+          if (obj.userData.ball) {
+            obj.scale.setScalar(1 + Math.sin(t * 3 + obj.position.x * 5) * 0.15);
+          }
+        });
+      }
+
+      // Подарки
+      gifts.forEach((g) => {
+        g.position.y += Math.sin(t * 1.5 + g.userData.floatOffset) * 0.003;
+        g.rotation.y = t * g.userData.rotSpeed;
+      });
+
+      // Звёзды
+      if (stars) {
+        stars.material.opacity = 0.6 + Math.sin(t * 2) * 0.3;
+      }
+
+      // 🎅 Дед Мороз
+      if (santa) {
+        santa.position.y = 1.5 + Math.sin(t * 0.9) * 0.35;
+        santa.rotation.z = Math.sin(t * 0.6) * 0.06;
+        santa.rotation.y = 0.6 + Math.sin(t * 0.4) * 0.25;
+
+        if (santa.userData.armL) {
+          santa.userData.armL.rotation.z = -0.5 + Math.sin(t * 3) * 0.35;
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    function onResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // ============ Карточки ============
+    function setupCards() {
+      document.querySelectorAll('.card').forEach((card) => {
+        const color = card.dataset.color || '#ff4d6d';
+        card.style.setProperty('--glow', color);
+
+        card.addEventListener('click', () => {
+          card.animate(
+            [
+              { transform: 'rotateY(0deg) scale(1)' },
+              { transform: 'rotateY(15deg) scale(1.08)' },
+              { transform: 'rotateY(-15deg) scale(1.08)' },
+              { transform: 'rotateY(0deg) scale(1)' }
+            ],
+            { duration: 600, easing: 'ease-in-out' }
+          );
+        });
+      });
+    }
+
+    // ============ Таймер ============
+    function setupCountdown() {
+      const daysEl = document.getElementById('days');
+      const hoursEl = document.getElementById('hours');
+      const minutesEl = document.getElementById('minutes');
+      const secondsEl = document.getElementById('seconds');
+
+      function update() {
+        const now = new Date();
+        const year = now.getFullYear();
+        let newYear = new Date(year + 1, 0, 1, 0, 0, 0);
+
+        if (now.getMonth() !== 11) {
+          newYear = new Date(year, 0, 1, 0, 0, 0);
+          if (newYear < now) {
+            newYear = new Date(year + 1, 0, 1, 0, 0, 0);
+          }
+        }
+
+        const diff = newYear - now;
+        if (diff <= 0) {
+          daysEl.textContent = '00';
+          hoursEl.textContent = '00';
+          minutesEl.textContent = '00';
+          secondsEl.textContent = '00';
+          return;
+        }
+
+        daysEl.textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+        hoursEl.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+        minutesEl.textContent = String(Math.floor((diff /
